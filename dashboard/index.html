@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard del mercado de vivienda · Ames, Iowa</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="datos.js"></script>
+<script src="datos_modelo.js"></script>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#191919; --ink2:#5f6670; --line:#e3e6ea;
+    --blue:#0f5560; --orange:#e8590c;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink)}
+  header{padding:28px 32px 8px;max-width:1280px;margin:0 auto}
+  header p.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+  header h1{margin:0;font-size:24px;font-weight:650}
+  header p.sub{margin:6px 0 0;color:var(--ink2);font-size:14px;max-width:860px;line-height:1.5;text-align:justify}
+  main{max-width:1280px;margin:0 auto;padding:12px 32px 40px}
+  .filters{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin:12px 0 18px}
+  .filters label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:4px}
+  select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:170px}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .label{font-size:12px;color:var(--ink2)}
+  .kpi .value{font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .note{font-size:12px;color:var(--ink2);margin-top:2px}
+  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 6px}
+  .card h2{font-size:14px;margin:0 0 2px;font-weight:650}
+  .card p{font-size:12px;color:var(--ink2);margin:0 0 4px}
+  .chart{height:320px}
+  .tall{height:680px}
+  details{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  summary{cursor:pointer;font-size:14px;font-weight:600}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  footer{max-width:1280px;margin:0 auto;padding:0 32px 32px;font-size:12px;color:var(--ink2);line-height:1.6}
+  a{color:var(--blue)}
+  .modelo{margin-top:28px}
+  .modelo h2.sec{font-size:19px;margin:0 0 4px;font-weight:650}
+  .modelo p.sec{margin:0 0 14px;color:var(--ink2);font-size:14px;max-width:900px;line-height:1.55;text-align:justify}
+  .kpis.m{grid-template-columns:repeat(4,1fr)}
+  .kpi.dest{border-color:var(--blue);background:#f1f7f7}
+  .impacto{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:14px 18px;margin-top:16px}
+  .impacto h3{margin:0 0 6px;font-size:15px}
+  .impacto ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--ink)}
+  .impacto li{text-align:justify}
+  @media (max-width:900px){.kpis,.kpis.m{grid-template-columns:repeat(2,1fr)}.grid,.grid2{grid-template-columns:1fr}.tall{height:560px}header,main,footer{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Mercado inmobiliario · Ames, Iowa (EE. UU.) · 2006-2010</p>
+  <h1>Precios de vivienda: qué los mueve y cuánto vale cada casa</h1>
+  <p class="sub">Ventas de vivienda en la ciudad de Ames. El tablero permite explorar cómo cambia el precio según el barrio, el tipo de vivienda, la calidad de construcción y el año en que se construyó. Al final, el <a href="#tModelo">modelo de regresión</a> estima el precio de cada casa y muestra qué tan cerca queda del precio real.</p>
+</header>
+<main>
+  <div class="filters">
+    <label>Barrio<select id="fBarrio"></select></label>
+    <label>Tipo de vivienda<select id="fTipo"></select></label>
+    <label>Calidad general mínima<select id="fCalidad"></select></label>
+    <label>Construida desde<select id="fAnio"></select></label>
+  </div>
+  <section class="kpis" aria-label="Indicadores principales">
+    <div class="kpi"><div class="label">Ventas</div><div class="value" id="kVentas">–</div><div class="note" id="kPeriodo">2006 a 2010</div></div>
+    <div class="kpi"><div class="label">Precio mediano</div><div class="value" id="kPrecio">–</div><div class="note" id="kRango"></div></div>
+    <div class="kpi"><div class="label">Precio por m² (mediana)</div><div class="value" id="kM2">–</div><div class="note">sobre el área habitable</div></div>
+    <div class="kpi"><div class="label">Área habitable (mediana)</div><div class="value" id="kArea">–</div><div class="note">sin contar el sótano</div></div>
+    <div class="kpi"><div class="label">Edad al vender (mediana)</div><div class="value" id="kEdad">–</div><div class="note">años desde la construcción</div></div>
+  </section>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>Precio frente a área habitable</h2><p>Cada punto es una venta; el color indica la calidad general (1 a 10). Más área y más calidad, más precio.</p><div id="cArea" class="chart"></div></div>
+      <div class="card" style="margin-top:16px"><h2>Distribución del precio</h2><p>Número de ventas por rango de precio. La cola derecha son las casas de lujo.</p><div id="cHist" class="chart"></div></div>
+    </div>
+    <div class="card"><h2>Precio mediano por barrio</h2><p>Barrios con al menos 10 ventas con los filtros actuales. El barrio seleccionado aparece resaltado.</p><div id="cBarrio" class="tall"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Precio mediano según la calidad general</h2><p>Cada punto de calidad sube el precio de forma casi exponencial.</p><div id="cCalidad" class="chart"></div></div>
+    <div class="card"><h2>Ventas y precio mediano por año</h2><p>Las ventas se mantuvieron estables pese a la crisis de 2008 y el precio mediano casi no cambió. 2010 solo llega hasta julio.</p><div id="cAnio" class="chart"></div></div>
+  </div>
+  <details>
+    <summary>Ver los barrios en tabla</summary>
+    <table id="tabla"><thead><tr><th>Barrio</th><th>Ventas</th><th>Precio mediano (USD)</th><th>Precio por m² (USD)</th><th>Calidad media</th><th>Año de construcción (mediana)</th></tr></thead><tbody></tbody></table>
+  </details>
+
+  <section class="modelo" aria-labelledby="tModelo">
+    <h2 class="sec" id="tModelo">Modelo de regresión: cuánto vale cada vivienda</h2>
+    <p class="sec">Variable objetivo: precio de venta en dólares. Se compararon siete modelos de regresión con validación cruzada de cinco pliegues sobre el 80 % de las ventas; el 20 % restante se reservó como prueba. Las cifras de este panel son de esas ventas de prueba. El filtro de barrio también se aplica al gráfico de la derecha.</p>
+    <div class="kpis m">
+      <div class="kpi dest"><div class="label">Modelo elegido (de 7 comparados)</div><div class="value" id="mNombre">–</div><div class="note" id="mCriterio">menor error en validación cruzada</div></div>
+      <div class="kpi"><div class="label">R² en prueba</div><div class="value" id="mR2">–</div><div class="note" id="mR2aj"></div></div>
+      <div class="kpi"><div class="label">Error medio (MAE)</div><div class="value" id="mMae">–</div><div class="note" id="mMape"></div></div>
+      <div class="kpi"><div class="label">Estimaciones a ±10 % del precio</div><div class="value" id="mTol">–</div><div class="note" id="mRev"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:0">
+      <div class="card"><h2>R² de los siete modelos</h2><p>Gris claro: validación cruzada. Color: prueba. Pase el cursor para ver MAE, RMSE y MAPE.</p><div id="cModelos" class="chart"></div></div>
+      <div class="card"><h2>Precio estimado frente a precio real</h2><p id="pReal">Ventas de prueba. Franja: ±10 % del precio real. En naranja, errores de más del 20 %.</p><div id="cReal" class="chart"></div></div>
+    </div>
+    <div class="impacto">
+      <h3>Impacto para el negocio</h3>
+      <ul id="mImpacto"></ul>
+    </div>
+  </section>
+</main>
+<footer>
+  2.930 ventas de 2006 a 2010; se excluyen 5 viviendas de más de 372 m² habitables. Áreas convertidas de pies² a m².
+</footer>
+<script>
+const NOMBRE = {Blmngtn:"Bloomington Heights",Blueste:"Bluestem",BrDale:"Briardale",BrkSide:"Brookside",ClearCr:"Clear Creek",
+  CollgCr:"College Creek",Crawfor:"Crawford",Edwards:"Edwards",Gilbert:"Gilbert",Greens:"Greens",GrnHill:"Green Hills",
+  IDOTRR:"Iowa DOT y ferrocarril",Landmrk:"Landmark",MeadowV:"Meadow Village",Mitchel:"Mitchell",NAmes:"North Ames",
+  NoRidge:"Northridge",NPkVill:"Northpark Villa",NridgHt:"Northridge Heights",NWAmes:"Northwest Ames",OldTown:"Old Town",
+  SWISU:"Sur y oeste de la Universidad",Sawyer:"Sawyer",SawyerW:"Sawyer West",Somerst:"Somerset",StoneBr:"Stone Brook",
+  Timber:"Timberland",Veenker:"Veenker"};
+const V = window.VENTAS.map(r => ({b:r[0], p:r[1], a:r[2], q:r[3], y:r[4], ys:r[5], ms:r[6], t:r[7], g:r[8], c:r[9]}));
+const $ = id => document.getElementById(id);
+const fmt = (v, d=0) => v.toLocaleString("es-CO", {minimumFractionDigits:d, maximumFractionDigits:d});
+const usd = v => "USD " + fmt(v);
+const mil = v => fmt(v / 1000) + " mil";
+const nb = b => NOMBRE[b] || b;
+function mediana(a){ if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+const barrios = [...new Set(V.map(r => r.b))].sort((x, y) => nb(x).localeCompare(nb(y)));
+const tipos = [...new Set(V.map(r => r.t))].sort();
+$("fBarrio").innerHTML = '<option value="">Todos los barrios</option>' + barrios.map(b => `<option value="${b}">${nb(b)}</option>`).join("");
+$("fTipo").innerHTML = '<option value="">Todos</option>' + tipos.map(t => `<option>${t}</option>`).join("");
+$("fCalidad").innerHTML = [1,2,3,4,5,6,7,8,9,10].map(q => `<option value="${q}">${q === 1 ? "Todas" : q + " o más"}</option>`).join("");
+$("fAnio").innerHTML = [1870,1900,1950,1970,1990,2000].map(a => `<option value="${a}">${a === 1870 ? "Cualquier año" : a}</option>`).join("");
+
+const base = () => ({
+  margin:{l:56,r:16,t:8,b:40}, separators:",.", paper_bgcolor:"rgba(0,0,0,0)", plot_bgcolor:"rgba(0,0,0,0)",
+  font:{family:"Inter, Segoe UI, system-ui, sans-serif", size:12, color:"#5f6670"},
+  xaxis:{gridcolor:"#eef0f2", zeroline:false, linecolor:"#e3e6ea"},
+  yaxis:{gridcolor:"#eef0f2", zeroline:false, linecolor:"#e3e6ea"},
+  hoverlabel:{bgcolor:"#191919", bordercolor:"#191919", font:{color:"#fff", size:12}},
+  showlegend:false
+});
+const config = {displayModeBar:false, responsive:true};
+const ESCALA = [[0,"#c6e3df"],[0.5,"#4f9a9f"],[1,"#0b3c44"]];
+
+function filtrar(conBarrio = true){
+  const b = $("fBarrio").value, t = $("fTipo").value, q = +$("fCalidad").value, a = +$("fAnio").value;
+  return V.filter(r => (!conBarrio || !b || r.b === b) && (!t || r.t === t) && r.q >= q && r.y >= a);
+}
+
+function render(){
+  const R = filtrar(), sel = $("fBarrio").value;
+  const precios = R.map(r => r.p);
+  $("kVentas").textContent = fmt(R.length);
+  $("kPrecio").textContent = R.length ? usd(mediana(precios)) : "–";
+  $("kRango").textContent = R.length ? `la mitad entre ${mil(mediana(precios.filter(p => p <= mediana(precios))))} y ${mil(mediana(precios.filter(p => p >= mediana(precios))))}` : "";
+  $("kM2").textContent = R.length ? usd(mediana(R.map(r => r.p / r.a))) : "–";
+  $("kArea").textContent = R.length ? fmt(mediana(R.map(r => r.a))) + " m²" : "–";
+  $("kEdad").textContent = R.length ? fmt(mediana(R.map(r => r.ys - r.y))) + " años" : "–";
+
+  Plotly.react("cArea", [{
+    x: R.map(r => r.a), y: R.map(r => r.p), mode:"markers", type:"scattergl",
+    marker:{size:6, color:R.map(r => r.q), colorscale:ESCALA, cmin:1, cmax:10, opacity:0.7,
+            colorbar:{title:{text:"Calidad", side:"right"}, thickness:10, len:0.9, outlinewidth:0}},
+    customdata: R.map(r => [nb(r.b), r.q, r.y]),
+    hovertemplate:"%{customdata[0]}<br><b>USD %{y:,.0f}</b><br>%{x:.0f} m² · calidad %{customdata[1]} · construida en %{customdata[2]}<extra></extra>"
+  }], (() => { const L = base(); L.xaxis.title = {text:"Área habitable (m²)", font:{size:12}}; L.yaxis.tickprefix = "$"; L.margin.r = 8; return L; })(), config);
+
+  Plotly.react("cHist", [{
+    x: precios, type:"histogram", xbins:{start:0, end:650000, size:20000}, marker:{color:"#7fb0b5", line:{color:"#fff", width:1}},
+    hovertemplate:"USD %{x}<br><b>%{y}</b> ventas<extra></extra>"
+  }], (() => { const L = base(); L.xaxis.tickprefix = "$"; L.bargap = 0.02; L.shapes = R.length ? [{type:"line", x0:mediana(precios), x1:mediana(precios), y0:0, y1:1, yref:"paper", line:{color:"#e8590c", width:2}}] : []; return L; })(), config);
+
+  // Barrios: respetan los demás filtros, no el de barrio
+  const RB = filtrar(false);
+  const porBarrio = barrios.map(b => { const g = RB.filter(r => r.b === b);
+    return {b, n:g.length, p:mediana(g.map(r => r.p)), m2:mediana(g.map(r => r.p / r.a)), q:g.reduce((s, r) => s + r.q, 0) / (g.length || 1), y:mediana(g.map(r => r.y))}; })
+    .filter(d => d.n >= 10).sort((x, y) => x.p - y.p);
+  Plotly.react("cBarrio", [{
+    y: porBarrio.map(d => nb(d.b)), x: porBarrio.map(d => d.p), type:"bar", orientation:"h",
+    marker:{color: porBarrio.map(d => !sel || d.b === sel ? "#0f5560" : "#c5dadc")},
+    customdata: porBarrio.map(d => [d.n, d.m2]),
+    hovertemplate:"%{y}<br><b>USD %{x:,.0f}</b><br>%{customdata[0]} ventas · USD %{customdata[1]:,.0f} por m²<extra></extra>"
+  }], (() => { const L = base(); L.margin = {l:170,r:16,t:8,b:36}; L.bargap = 0.25; L.xaxis.tickprefix = "$"; L.yaxis.type = "category"; return L; })(), config);
+
+  const qs = [...new Set(R.map(r => r.q))].sort((x, y) => x - y);
+  Plotly.react("cCalidad", [{
+    x: qs, y: qs.map(q => mediana(R.filter(r => r.q === q).map(r => r.p))), type:"bar", marker:{color:"#0f5560"},
+    customdata: qs.map(q => R.filter(r => r.q === q).length),
+    hovertemplate:"Calidad %{x}<br><b>USD %{y:,.0f}</b><br>%{customdata} ventas<extra></extra>"
+  }], (() => { const L = base(); L.bargap = 0.3; L.xaxis.dtick = 1; L.xaxis.title = {text:"Calidad general (1 = muy pobre, 10 = excelente)", font:{size:12}}; L.yaxis.tickprefix = "$"; return L; })(), config);
+
+  const anios = [2006,2007,2008,2009,2010];
+  Plotly.react("cAnio", [
+    {x: anios, y: anios.map(a => R.filter(r => r.ys === a).length), type:"bar", marker:{color:"#dfe7e9"}, name:"Ventas",
+     hovertemplate:"%{x}<br><b>%{y}</b> ventas<extra></extra>"},
+    {x: anios, y: anios.map(a => mediana(R.filter(r => r.ys === a).map(r => r.p))), yaxis:"y2", mode:"lines+markers", name:"Precio mediano",
+     line:{color:"#0f5560", width:2.5}, marker:{size:8, color:"#0f5560", line:{color:"#fff", width:2}},
+     hovertemplate:"%{x}<br><b>USD %{y:,.0f}</b> precio mediano<extra></extra>"}
+  ], (() => { const L = base(); L.yaxis.title = {text:"Ventas", font:{size:12}}; L.yaxis2 = {overlaying:"y", side:"right", tickprefix:"$", gridcolor:"rgba(0,0,0,0)", rangemode:"tozero"}; L.margin.r = 64; L.xaxis.dtick = 1; L.showlegend = true; L.legend = {orientation:"h", y:1.12, x:0}; return L; })(), config);
+
+  document.querySelector("#tabla tbody").innerHTML = [...porBarrio].reverse().map(d =>
+    `<tr><td>${nb(d.b)}</td><td>${fmt(d.n)}</td><td>${fmt(d.p)}</td><td>${fmt(d.m2)}</td><td>${fmt(d.q, 1)}</td><td>${fmt(d.y)}</td></tr>`).join("");
+  renderModelo();
+}
+
+function renderModelo(){
+  const M = window.MODELO; if (!M) return;
+  const sel = M.comparacion.find(r => r.modelo === M.elegido), T = M.tasacion;
+  $("mNombre").textContent = M.elegido;
+  $("mR2").textContent = fmt(sel.prueba_r2, 3);
+  $("mR2aj").textContent = "R² ajustado " + fmt(sel.prueba_r2_ajustado, 3) + " · validación cruzada " + fmt(sel.cv_r2, 3);
+  $("mMae").textContent = usd(sel.prueba_mae);
+  $("mMape").textContent = "error porcentual medio (MAPE): " + fmt(100 * sel.prueba_mape, 1) + " %";
+  $("mTol").textContent = fmt(T.dentro_tolerancia_pct, 0) + " %";
+  $("mRev").textContent = fmt(T.para_revisar) + " ventas con más del 20 % de diferencia";
+  const orden = [...M.comparacion].sort((a, b) => a.prueba_r2 - b.prueba_r2);
+  Plotly.react("cModelos", [
+    {y: orden.map(r => r.modelo), x: orden.map(r => r.cv_r2), type:"bar", orientation:"h", marker:{color:"#dfe7e9"}, name:"Validación cruzada",
+     hovertemplate:"%{y}<br>R² validación: %{x:.3f}<extra></extra>"},
+    {y: orden.map(r => r.modelo), x: orden.map(r => r.prueba_r2), type:"bar", orientation:"h", name:"Prueba",
+     marker:{color: orden.map(r => r.modelo === M.elegido ? "#0f5560" : "#7fb0b5")},
+     text: orden.map(r => fmt(r.prueba_r2, 3)), textposition:"outside", cliponaxis:false,
+     customdata: orden.map(r => [fmt(r.prueba_mae), fmt(r.prueba_rmse), fmt(100 * r.prueba_mape, 1)]),
+     hovertemplate:"<b>%{y}</b><br>R² prueba: %{x:.3f}<br>MAE: USD %{customdata[0]}<br>RMSE: USD %{customdata[1]}<br>MAPE: %{customdata[2]} %<extra></extra>"}
+  ], (() => { const L = base(); L.barmode = "group"; L.bargap = 0.25; L.margin = {l:140,r:48,t:8,b:36}; L.xaxis.range = [0.85, 0.96]; L.xaxis.tickformat = ".2f"; L.yaxis.type = "category"; return L; })(), config);
+  const b = $("fBarrio").value;
+  const P = M.prueba.filter(r => !b || r.b === b);
+  $("pReal").textContent = (b ? `${P.length} ventas de prueba en ${nb(b)}. ` : `${P.length} ventas de prueba. `) + "Franja: ±10 % del precio real. En naranja, errores de más del 20 %.";
+  const lejos = P.map(r => Math.abs(r.p - r.r) / r.r > 0.2);
+  const lim = [30000, 650000];
+  Plotly.react("cReal", [
+    {x:[lim[0], lim[1], lim[1], lim[0]], y:[lim[0] * 0.9, lim[1] * 0.9, lim[1] * 1.1, lim[0] * 1.1], fill:"toself", mode:"none", fillcolor:"rgba(127,176,181,0.18)", hoverinfo:"skip"},
+    {x: lim, y: lim, mode:"lines", line:{color:"#8a979d", width:1.2, dash:"dot"}, hoverinfo:"skip"},
+    {x: P.filter((_, i) => !lejos[i]).map(r => r.p), y: P.filter((_, i) => !lejos[i]).map(r => r.r), mode:"markers", marker:{color:"#0f5560", size:6, opacity:0.55},
+     customdata: P.filter((_, i) => !lejos[i]).map(r => nb(r.b)), hovertemplate:"%{customdata}<br>Estimado: USD %{x:,.0f}<br>Real: USD %{y:,.0f}<extra></extra>"},
+    {x: P.filter((_, i) => lejos[i]).map(r => r.p), y: P.filter((_, i) => lejos[i]).map(r => r.r), mode:"markers", marker:{color:"#e8590c", size:7},
+     customdata: P.filter((_, i) => lejos[i]).map(r => nb(r.b)), hovertemplate:"<b>Para revisar</b><br>%{customdata}<br>Estimado: USD %{x:,.0f}<br>Real: USD %{y:,.0f}<extra></extra>"}
+  ], (() => { const L = base(); L.xaxis.range = lim; L.yaxis.range = lim; L.xaxis.tickprefix = "$"; L.yaxis.tickprefix = "$"; L.xaxis.title = {text:"Precio estimado", font:{size:12}}; L.yaxis.title = {text:"Precio real", font:{size:12}}; L.margin = {l:64,r:16,t:8,b:46}; return L; })(), config);
+  $("mImpacto").innerHTML = [
+    `Tasación automática: el modelo explica el ${fmt(100 * sel.prueba_r2, 1)} % de la variación del precio y se equivoca en ${usd(sel.prueba_mae)} en promedio (${fmt(100 * sel.prueba_mape, 1)} % del precio). En la vivienda típica, el error es de ${usd(T.error_mediano_usd)}.`,
+    `El ${fmt(T.dentro_tolerancia_pct, 0)} % de las estimaciones queda a ±10 % del precio real. Sirve como primera valoración para fijar el precio de lista o validar un avalúo.`,
+    `Señal de precio fuera de mercado: ${fmt(T.para_revisar)} ventas de prueba (${fmt(T.para_revisar_pct, 1)} %) se alejan más del 20 % de lo estimado: ${fmt(T.subvaloradas_por_el_mercado)} se vendieron muy por debajo y ${fmt(T.sobrevaloradas_por_el_mercado)} muy por encima. Son las que conviene revisar antes de comprar, prestar o fijar precio.`,
+    `Lo que más pesa en la estimación es el área habitable, la calidad general de la construcción y su estado de conservación; el barrio ajusta el valor a igual tamaño y calidad. Los gráficos de arriba muestran cada efecto por separado.`
+  ].map(t => `<li>${t}</li>`).join("");
+}
+["fBarrio","fTipo","fCalidad","fAnio"].forEach(id => $(id).addEventListener("change", render));
+render();
+</script>
+</body>
+</html>

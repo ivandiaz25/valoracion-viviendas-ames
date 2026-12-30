@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de precio de vivienda · Ames, Iowa</title>
+<script src="parametros.js"></script>
+<script src="modelo.js"></script>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#191919; --ink2:#5f6670; --line:#e3e6ea;
+    --blue:#0f5560; --blue2:#7fb0b5; --orange:#e8590c;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink)}
+  header{padding:28px 32px 8px;max-width:1280px;margin:0 auto}
+  header p.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+  header h1{margin:0;font-size:24px;font-weight:650}
+  header p.sub{margin:6px 0 0;color:var(--ink2);font-size:14px;max-width:900px;line-height:1.55;text-align:justify}
+  main{max-width:1280px;margin:0 auto;padding:12px 32px 40px;display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card h2{font-size:15px;margin:0 0 4px;font-weight:650}
+  .card p.nota{font-size:12px;color:var(--ink2);margin:0 0 10px;line-height:1.5;text-align:justify}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+  .presets button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer}
+  .presets button:hover{background:#f1f7f7}
+  fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 6px}
+  legend{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:0 6px 0 0}
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+  .campo label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink);gap:8px}
+  .campo label output{font-variant-numeric:tabular-nums;font-weight:600;color:var(--blue)}
+  .campo input[type=range]{width:100%;accent-color:var(--blue)}
+  .campo select{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-top:4px}
+  .lateral{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px}
+  .precio{border-color:var(--blue);background:#f1f7f7}
+  .precio .label{font-size:13px;color:var(--ink2)}
+  .precio .valor{font-size:40px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums;color:var(--blue)}
+  .precio .rango{font-size:14px;color:var(--ink)}
+  .precio .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .chip .l{font-size:11px;color:var(--ink2)}
+  .chip .v{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+  .efectos{list-style:none;margin:6px 0 0;padding:0}
+  .efectos li{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:8px;font-size:13px;padding:4px 0}
+  .barra{position:relative;height:14px;background:linear-gradient(to right,transparent calc(50% - 0.5px),#c5cad0 calc(50% - 0.5px),#c5cad0 calc(50% + 0.5px),transparent calc(50% + 0.5px))}
+  .barra span{position:absolute;top:1px;height:12px;border-radius:2px}
+  .efectos .pct{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .modelo-info{font-size:13px;line-height:1.6;color:var(--ink)}
+  .modelo-info p{margin:0 0 8px;text-align:justify}
+  a{color:var(--blue)}
+  #barraMovil{display:none}
+  @media (max-width:960px){body{padding-bottom:64px}#barraMovil{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--blue);color:#fff;font-size:13px;z-index:5;box-shadow:0 -2px 8px rgba(0,0,0,.15)}#barraMovil b{font-size:20px;font-variant-numeric:tabular-nums}main{grid-template-columns:1fr}.lateral{position:static}.campos{grid-template-columns:1fr}header,main,footer{padding-left:16px;padding-right:16px}.efectos li{grid-template-columns:130px 1fr 56px}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Simulador · Modelo de regresión Elastic Net · Ames, Iowa (EE. UU.)</p>
+  <h1>¿Cuánto vale esta vivienda? Simulador del modelo de tasación</h1>
+  <p class="sub">Mueva las características de la vivienda y el modelo elegido en el proyecto estima su precio de venta al instante. El cálculo ocurre en el navegador con los mismos coeficientes, la misma preparación de datos y las mismas variables nuevas del modelo entrenado en Python. Los precios corresponden al mercado de Ames entre 2006 y 2010, en dólares de esa época.</p>
+</header>
+<main>
+  <section class="card" aria-label="Características de la vivienda">
+    <h2>Características de la vivienda</h2>
+    <p class="nota">Las características que no aparecen aquí (materiales, forma del lote, porches, entre otras) toman el valor típico de las viviendas de entrenamiento.</p>
+    <div class="presets">
+      <button type="button" data-preset="tipica">Vivienda típica</button>
+      <button type="button" data-preset="lujo">Casa nueva de alta gama</button>
+      <button type="button" data-preset="antigua">Casa antigua pequeña</button>
+    </div>
+    <fieldset><legend>Ubicación y venta</legend>
+      <div class="campos">
+        <div class="campo"><label for="barrio">Barrio</label><select id="barrio"></select></div>
+        <div class="campo"><label for="venta">Tipo de venta</label>
+          <select id="venta">
+            <option value="Normal">Venta normal</option>
+            <option value="Partial">Vivienda nueva (primera venta)</option>
+            <option value="Abnorml">Remate o embargo</option>
+            <option value="Family">Venta entre familiares</option>
+          </select></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Tamaño</legend>
+      <div class="campos" id="cTamano"></div>
+    </fieldset>
+    <fieldset><legend>Calidad y antigüedad</legend>
+      <div class="campos" id="cCalidad"></div>
+    </fieldset>
+    <fieldset><legend>Equipamiento</legend>
+      <div class="campos" id="cEquipo"></div>
+    </fieldset>
+  </section>
+
+  <div class="lateral">
+    <section class="card precio" aria-live="polite">
+      <div class="label">Precio estimado</div>
+      <div class="valor" id="vPrecio">—</div>
+      <div class="rango" id="vRango">—</div>
+      <div class="chips">
+        <div class="chip"><div class="l">Precio por m² habitable</div><div class="v" id="vM2">—</div></div>
+        <div class="chip"><div class="l">Frente a la vivienda típica</div><div class="v" id="vTipica">—</div></div>
+        <div class="chip"><div class="l">Área habitable</div><div class="v" id="vArea">—</div></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Qué mueve el precio de esta vivienda</h2>
+      <p class="nota">Cuánto cambia el precio estimado por cada característica que difiere de la vivienda típica, manteniendo el resto como está.</p>
+      <ul class="efectos" id="efectos"></ul>
+    </section>
+    <section class="card modelo-info">
+      <h2>Sobre el modelo</h2>
+      <p id="infoModelo"></p>
+      <p>Se usa como primera valoración, no como tasación final: el error es mayor en las viviendas más baratas y en barrios antiguos, y el modelo debe reentrenarse con ventas recientes antes de usarse hoy.</p>
+      <p><a href="https://ivandiaz25.github.io/proyectos/valoracion-viviendas.html">Ver el caso completo</a> · <a href="https://ivandiaz25.github.io/dashboards/viviendas/index.html">Dashboard de análisis</a> · <a href="https://github.com/ivandiaz25/valoracion-viviendas-ames">Código</a></p>
+    </section>
+  </div>
+</main>
+<div id="barraMovil" aria-hidden="true"><span>Precio estimado</span><b id="vPrecioMovil">—</b></div>
+
+<script>
+(function () {
+  const P = window.PARAMETROS, M = window.ModeloPrecio;
+  const M2 = 0.092903;                      // pies² a m²
+  const pies = (m2) => m2 / M2;
+  const usd = (v) => "USD " + (Math.round(v / 100) * 100).toLocaleString("es-CO");
+  const pct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toLocaleString("es-CO", {maximumFractionDigits: 1, minimumFractionDigits: 1}) + " %";
+  const CAL = {5: "Excelente", 4: "Buena", 3: "Normal", 2: "Regular", 1: "Pobre"};
+
+  // Definición de los controles: id, etiqueta, mínimo, máximo, paso, formato
+  const CONTROLES = {
+    cTamano: [
+      ["piso1", "Área del primer piso", 35, 280, 1, (v) => v + " m²"],
+      ["piso2", "Área del segundo piso", 0, 200, 1, (v) => v === 0 ? "no tiene" : v + " m²"],
+      ["sotano", "Área del sótano", 0, 250, 1, (v) => v === 0 ? "no tiene" : v + " m²"],
+      ["sotanoFin", "Parte terminada del sótano", 0, 100, 1, (v) => v + " %"],
+      ["lote", "Área del lote", 150, 4000, 10, (v) => v.toLocaleString("es-CO") + " m²"],
+      ["habitaciones", "Habitaciones", 1, 6, 1, (v) => v],
+    ],
+    cCalidad: [
+      ["calidad", "Calidad general de la construcción", 1, 10, 1, (v) => v + " de 10"],
+      ["estado", "Estado de conservación", 1, 10, 1, (v) => v + " de 10"],
+      ["cocina", "Calidad de la cocina", 1, 5, 1, (v) => CAL[v]],
+      ["exterior", "Calidad de los acabados exteriores", 1, 5, 1, (v) => CAL[v]],
+      ["anio", "Año de construcción", 1880, 2010, 1, (v) => v],
+      ["remodelacion", "Año de la última remodelación", 1880, 2010, 1, (v) => v],
+    ],
+    cEquipo: [
+      ["banos", "Baños completos", 0, 4, 1, (v) => v],
+      ["mediosBanos", "Medios baños", 0, 2, 1, (v) => v],
+      ["garaje", "Garaje (autos)", 0, 4, 1, (v) => v === 0 ? "no tiene" : v],
+      ["chimeneas", "Chimeneas", 0, 3, 1, (v) => v === 0 ? "no tiene" : v],
+      ["aire", "Aire acondicionado central", 0, 1, 1, (v) => v ? "sí" : "no"],
+    ],
+  };
+  const NOMBRE = {barrio: "Barrio", venta: "Tipo de venta"};
+  for (const lista of Object.values(CONTROLES)) for (const [id, et] of lista) NOMBRE[id] = et;
+
+  const B = P.base;
+  const r = (x) => Math.round(x);
+  const TIPICA = {
+    barrio: B["Neighborhood"], venta: "Normal",
+    piso1: r(B["1st Flr SF"] * M2), piso2: r(B["2nd Flr SF"] * M2), sotano: r(B["Total Bsmt SF"] * M2),
+    sotanoFin: Math.round(B["BsmtFin SF 1"] / B["Total Bsmt SF"] * 100), lote: Math.round(B["Lot Area"] * M2 / 10) * 10, habitaciones: B["Bedroom AbvGr"],
+    calidad: B["Overall Qual"], estado: B["Overall Cond"], cocina: B["Kitchen Qual"], exterior: B["Exter Qual"],
+    anio: B["Year Built"], remodelacion: B["Year Remod/Add"], banos: B["Full Bath"], mediosBanos: B["Half Bath"],
+    garaje: B["Garage Cars"], chimeneas: B["Fireplaces"], aire: B["Central Air"],
+  };
+  const PRESETS = {
+    tipica: TIPICA,
+    lujo: Object.assign({}, TIPICA, {barrio: "NridgHt", venta: "Partial", piso1: 165, piso2: 0, sotano: 165, sotanoFin: 65,
+      lote: 1200, habitaciones: 3, calidad: 9, estado: 5, cocina: 5, exterior: 4, anio: 2008, remodelacion: 2008, banos: 2,
+      mediosBanos: 1, garaje: 3, chimeneas: 1, aire: 1}),
+    antigua: Object.assign({}, TIPICA, {barrio: "OldTown", piso1: 70, piso2: 0, sotano: 65, sotanoFin: 0, lote: 650,
+      habitaciones: 2, calidad: 5, estado: 6, cocina: 3, exterior: 3, anio: 1920, remodelacion: 1960, banos: 1,
+      mediosBanos: 0, garaje: 1, chimeneas: 0, aire: 1}),
+  };
+
+  // Construye la vivienda en las unidades y codificaciones del modelo
+  function vivienda(v) {
+    const e = Object.assign({}, B);
+    e["Neighborhood"] = v.barrio;
+    e["1st Flr SF"] = pies(v.piso1);
+    e["2nd Flr SF"] = pies(v.piso2);
+    e["Gr Liv Area"] = e["1st Flr SF"] + e["2nd Flr SF"] + (B["Low Qual Fin SF"] || 0);
+    const dosPisos = v.piso2 > 0, moderna = v.anio >= 1946;
+    e["House Style"] = dosPisos ? "2Story" : "1Story";
+    e["MS SubClass"] = dosPisos ? (moderna ? "MS60" : "MS70") : (moderna ? "MS20" : "MS30");
+    e["Lot Area"] = pies(v.lote);
+    e["Bedroom AbvGr"] = v.habitaciones;
+    e["TotRms AbvGrd"] = v.habitaciones + 3;
+    e["Overall Qual"] = v.calidad;
+    e["Overall Cond"] = v.estado;
+    e["Kitchen Qual"] = v.cocina;
+    e["Exter Qual"] = v.exterior;
+    e["Year Built"] = v.anio;
+    e["Year Remod/Add"] = Math.max(v.anio, v.remodelacion);
+    e["Yr Sold"] = 2010; e["Mo Sold"] = 6;
+    e["Full Bath"] = v.banos;
+    e["Half Bath"] = v.mediosBanos;
+    e["Central Air"] = v.aire;
+    // Sótano
+    const CE = P.con_elemento;
+    if (v.sotano > 0) {
+      e["Total Bsmt SF"] = pies(v.sotano);
+      e["BsmtFin SF 1"] = pies(v.sotano * v.sotanoFin / 100);
+      for (const c of ["Bsmt Qual", "Bsmt Cond", "Bsmt Exposure"]) e[c] = CE[c];
+      e["BsmtFin Type 1"] = v.sotanoFin > 0 ? CE["BsmtFin Type 1"] : 1;
+    } else {
+      for (const c of ["Total Bsmt SF", "BsmtFin SF 1", "BsmtFin SF 2", "Bsmt Full Bath", "Bsmt Half Bath",
+                       "Bsmt Qual", "Bsmt Cond", "Bsmt Exposure", "BsmtFin Type 1", "BsmtFin Type 2"]) e[c] = 0;
+    }
+    // Garaje
+    e["Garage Cars"] = v.garaje;
+    if (v.garaje > 0) {
+      e["Garage Area"] = v.garaje * P.pies_por_auto;
+      e["Garage Finish"] = CE["Garage Finish"]; e["Garage Qual"] = CE["Garage Qual"];
+      if (B["Garage Type"] === "Ninguno") e["Garage Type"] = "Attchd";
+    } else {
+      e["Garage Area"] = 0; e["Garage Finish"] = 0; e["Garage Qual"] = 0; e["Garage Type"] = "Ninguno";
+    }
+    // Chimenea
+    e["Fireplaces"] = v.chimeneas;
+    e["Fireplace Qu"] = v.chimeneas > 0 ? CE["Fireplace Qu"] : 0;
+    // Venta
+    e["Sale Condition"] = v.venta;
+    e["Sale Type"] = v.venta === "Partial" ? "New" : B["Sale Type"];
+    return e;
+  }
+
+  // Controles
+  const sel = document.getElementById("barrio");
+  [...P.barrios].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).forEach((b) => {
+    const o = document.createElement("option"); o.value = b.codigo; o.textContent = b.nombre; sel.appendChild(o);
+  });
+  const FORMATO = {};
+  for (const [cont, lista] of Object.entries(CONTROLES)) {
+    const div = document.getElementById(cont);
+    for (const [id, et, mn, mx, paso, fmt] of lista) {
+      FORMATO[id] = fmt;
+      const campo = document.createElement("div"); campo.className = "campo";
+      const lab = document.createElement("label"); lab.htmlFor = id;
+      const t = document.createElement("span"); t.textContent = et;
+      const out = document.createElement("output"); out.id = "o_" + id;
+      lab.append(t, out);
+      const inp = document.createElement("input");
+      Object.assign(inp, {type: "range", id, min: mn, max: mx, step: paso});
+      campo.append(lab, inp); div.appendChild(campo);
+    }
+  }
+  const ids = ["barrio", "venta", ...Object.values(CONTROLES).flat().map((c) => c[0])];
+
+  function leer() {
+    const v = {};
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      v[id] = el.tagName === "SELECT" ? el.value : Number(el.value);
+    }
+    return v;
+  }
+  function poner(v) {
+    for (const id of ids) document.getElementById(id).value = v[id];
+    actualizar();
+  }
+
+  const logTipica = M.logPrecio(vivienda(TIPICA), P);
+
+  function actualizar() {
+    const v = leer();
+    // La parte terminada solo aplica si la vivienda tiene sótano
+    document.getElementById("sotanoFin").disabled = v.sotano === 0;
+    if (v.remodelacion < v.anio) { v.remodelacion = v.anio; }
+    for (const id of ids) {
+      const o = document.getElementById("o_" + id);
+      if (!o) continue;
+      if (id === "remodelacion" && v.remodelacion <= v.anio) o.textContent = "sin remodelar";
+      else if (id === "sotanoFin" && v.sotano === 0) o.textContent = "no aplica";
+      else o.textContent = FORMATO[id](v[id]);
+    }
+    const z = M.logPrecio(vivienda(v), P), precio = Math.exp(z);
+    const area = v.piso1 + v.piso2;
+    document.getElementById("vPrecio").textContent = usd(precio);
+    document.getElementById("vPrecioMovil").textContent = usd(precio);
+    document.getElementById("vRango").textContent =
+      "Rango probable: " + usd(precio * Math.exp(P.residuo_p10)) + " a " + usd(precio * Math.exp(P.residuo_p90));
+    document.getElementById("vM2").textContent = usd(precio / area);
+    document.getElementById("vTipica").textContent = pct(Math.exp(z - logTipica) - 1);
+    document.getElementById("vArea").textContent = area + " m²";
+
+    // Efecto de cada característica: precio con el valor elegido frente al mismo precio con el valor típico
+    const grupos = [["barrio"], ["venta"], ["piso1"], ["piso2"], ["sotano", "sotanoFin"], ["lote"], ["habitaciones"],
+                    ["calidad"], ["estado"], ["cocina"], ["exterior"], ["anio"], ["remodelacion"], ["banos", "mediosBanos"],
+                    ["garaje"], ["chimeneas"], ["aire"]];
+    const efectos = [];
+    for (const g of grupos) {
+      if (g.every((id) => v[id] === TIPICA[id])) continue;
+      const w = Object.assign({}, v); for (const id of g) w[id] = TIPICA[id];
+      if (g.includes("anio") && w.remodelacion < w.anio) w.remodelacion = w.anio;
+      const efecto = Math.exp(z - M.logPrecio(vivienda(w), P)) - 1;
+      const nombre = g.length > 1 ? (g[0] === "sotano" ? "Sótano" : "Baños") : NOMBRE[g[0]];
+      if (Math.abs(efecto) >= 0.001) efectos.push([nombre, efecto]);
+    }
+    efectos.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const ul = document.getElementById("efectos"); ul.replaceChildren();
+    if (!efectos.length) {
+      const li = document.createElement("li"); li.style.display = "block"; li.style.color = "var(--ink2)";
+      li.textContent = "La vivienda coincide con la vivienda típica. Mueva algún control para ver su efecto.";
+      ul.appendChild(li);
+    }
+    const tope = Math.max(0.05, ...efectos.map((e) => Math.abs(e[1])));
+    for (const [nombre, ef] of efectos.slice(0, 10)) {
+      const li = document.createElement("li");
+      const n = document.createElement("span"); n.textContent = nombre;
+      const barra = document.createElement("div"); barra.className = "barra";
+      const s = document.createElement("span");
+      const ancho = Math.abs(ef) / tope * 50;
+      s.style.width = ancho + "%"; s.style.left = ef >= 0 ? "50%" : (50 - ancho) + "%";
+      s.style.background = ef >= 0 ? "var(--blue)" : "var(--orange)";
+      barra.appendChild(s);
+      const p = document.createElement("span"); p.className = "pct"; p.textContent = pct(ef);
+      p.style.color = ef >= 0 ? "var(--blue)" : "var(--orange)";
+      li.append(n, barra, p); ul.appendChild(li);
+    }
+  }
+
+  const m = P.metricas;
+  document.getElementById("infoModelo").textContent =
+    `Elastic Net fue el mejor de siete modelos de regresión comparados con validación cruzada. En 585 viviendas de prueba explica el ${(m.r2 * 100).toLocaleString("es-CO", {maximumFractionDigits: 1})} % de la variación del precio (R² de ${m.r2.toLocaleString("es-CO", {maximumFractionDigits: 3})}), con un error medio de USD ${Math.round(m.mae).toLocaleString("es-CO")} (MAPE de ${(m.mape * 100).toLocaleString("es-CO", {maximumFractionDigits: 1})} %). El rango probable contiene al 80 % de las ventas reales, según los errores del modelo en validación cruzada.`;
+
+  for (const id of ids) document.getElementById(id).addEventListener("input", actualizar);
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => poner(PRESETS[b.dataset.preset])));
+  poner(TIPICA);
+})();
+</script>
+</body>
+</html>

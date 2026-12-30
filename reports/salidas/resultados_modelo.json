@@ -1,0 +1,561 @@
+{
+  "variable_objetivo": "SalePrice: precio de venta en USD (se modela su logaritmo; métricas en USD)",
+  "criterio_eleccion": "menor RMSE del log del precio en validación cruzada de 5 pliegues (entrenamiento)",
+  "datos": {
+    "viviendas": 2925,
+    "entrenamiento": 2340,
+    "prueba": 585,
+    "variables_entrada": 84,
+    "numericas": 60,
+    "categoricas": 24,
+    "precio_mediano_prueba": 159999.9999999999,
+    "precio_medio_prueba": 179760.43418803418
+  },
+  "seleccion": {
+    "constantes": [
+      "Street",
+      "Utilities",
+      "Condition 2",
+      "Pool Area",
+      "Pool QC"
+    ],
+    "redundantes": [
+      "Bsmt Unf SF",
+      "2nd Flr SF",
+      "Garage Cond"
+    ],
+    "historial_vif": [
+      {
+        "variable": "Bsmt Unf SF",
+        "vif": 1000000000.0
+      },
+      {
+        "variable": "2nd Flr SF",
+        "vif": 1000000000.0
+      },
+      {
+        "variable": "Garage Cond",
+        "vif": 11.8
+      }
+    ],
+    "vif_final": {
+      "Gr Liv Area": 7.65,
+      "Garage Cars": 6.87,
+      "Garage Area": 6.23,
+      "Total Bsmt SF": 5.87,
+      "1st Flr SF": 5.77,
+      "Year Built": 5.71,
+      "Fireplace Qu": 4.99,
+      "Fireplaces": 4.8,
+      "Bsmt Qual": 4.69,
+      "TotRms AbvGrd": 4.56,
+      "Overall Qual": 4.11,
+      "BsmtFin SF 1": 3.6,
+      "Exter Qual": 3.36,
+      "BsmtFin Type 2": 3.31,
+      "BsmtFin SF 2": 3.3,
+      "Full Bath": 2.91,
+      "BsmtFin Type 1": 2.79,
+      "Year Remod/Add": 2.77,
+      "Kitchen Qual": 2.66,
+      "Bsmt Cond": 2.56,
+      "Bedroom AbvGr": 2.45,
+      "Garage Finish": 2.43,
+      "Bsmt Full Bath": 2.34,
+      "Garage Qual": 2.32,
+      "Half Bath": 2.17,
+      "Overall Cond": 2.14,
+      "Heating QC": 1.71,
+      "Paved Drive": 1.66,
+      "Kitchen AbvGr": 1.63,
+      "Bsmt Exposure": 1.59,
+      "Lot Frontage": 1.59,
+      "Central Air": 1.55,
+      "Mas Vnr Area": 1.47,
+      "Lot Area": 1.4,
+      "Exter Cond": 1.3,
+      "Enclosed Porch": 1.27,
+      "Wood Deck SF": 1.25,
+      "Open Porch SF": 1.24,
+      "Functional": 1.21,
+      "Bsmt Half Bath": 1.18,
+      "Low Qual Fin SF": 1.11,
+      "Screen Porch": 1.1,
+      "Yr Sold": 1.07,
+      "Mo Sold": 1.06,
+      "3Ssn Porch": 1.03,
+      "Misc Val": 1.02
+    }
+  },
+  "modelo_elegido": "Elastic Net",
+  "comparacion": [
+    {
+      "modelo": "Elastic Net",
+      "variables_p": 222,
+      "ent_r2": 0.9526635912,
+      "ent_r2_ajustado": 0.9476996409,
+      "ent_mae": 11886.4925565429,
+      "ent_mse": 298620136.5119751,
+      "ent_rmse": 17280.6289385536,
+      "ent_mape": 0.0702996677,
+      "ent_r2_log": 0.9411492086,
+      "ent_rmse_log": 0.0986641114,
+      "cv_r2": 0.9441459846,
+      "cv_r2_ajustado": 0.9382888323,
+      "cv_mae": 12852.5482888775,
+      "cv_mse": 352353169.8707793,
+      "cv_rmse": 18771.0726883356,
+      "cv_mape": 0.0766354441,
+      "cv_r2_log": 0.9291134786,
+      "cv_rmse_log": 0.108284149,
+      "prueba_r2": 0.9389100431,
+      "prueba_r2_ajustado": 0.9014460364,
+      "prueba_mae": 11955.8938165439,
+      "prueba_mse": 342677065.1533901,
+      "prueba_rmse": 18511.5387030195,
+      "prueba_mape": 0.0763185365,
+      "prueba_r2_log": 0.9108208151,
+      "prueba_rmse_log": 0.1203133048,
+      "cv_rmse_log_desv": 0.0109490571,
+      "seg_busqueda": 44.659254981,
+      "seg_entrenar": 0.23535992,
+      "hiperparametros": {
+        "alpha": 0.00178,
+        "l1_ratio": 0.1
+      }
+    },
+    {
+      "modelo": "Ridge",
+      "variables_p": 222,
+      "ent_r2": 0.9528641228,
+      "ent_r2_ajustado": 0.9479212013,
+      "ent_mae": 11909.2319691171,
+      "ent_mse": 297355089.7604819,
+      "ent_rmse": 17243.9870610158,
+      "ent_mape": 0.0706412147,
+      "ent_r2_log": 0.9407185452,
+      "ent_rmse_log": 0.0990244598,
+      "cv_r2": 0.9444947997,
+      "cv_r2_ajustado": 0.938674226,
+      "cv_mae": 12876.2296944642,
+      "cv_mse": 350152681.9552502,
+      "cv_rmse": 18712.3670858406,
+      "cv_mape": 0.0769645143,
+      "cv_r2_log": 0.9288743387,
+      "cv_rmse_log": 0.1084666467,
+      "prueba_r2": 0.9382836237,
+      "prueba_r2_ajustado": 0.9004354592,
+      "prueba_mae": 11969.6597880351,
+      "prueba_mse": 346190892.53427076,
+      "prueba_rmse": 18606.2057533037,
+      "prueba_mape": 0.0762068587,
+      "prueba_r2_log": 0.9105786634,
+      "prueba_rmse_log": 0.1204765398,
+      "cv_rmse_log_desv": 0.0108975749,
+      "seg_busqueda": 3.426745545,
+      "seg_entrenar": 0.167914148,
+      "hiperparametros": {
+        "alpha": 21.54435
+      }
+    },
+    {
+      "modelo": "LightGBM",
+      "variables_p": 222,
+      "ent_r2": 0.9897039933,
+      "ent_r2_ajustado": 0.9886242987,
+      "ent_mae": 5838.8176558255,
+      "ent_mse": 64952010.76246646,
+      "ent_rmse": 8059.2810326025,
+      "ent_mape": 0.0330822154,
+      "ent_r2_log": 0.9888350538,
+      "ent_rmse_log": 0.0429745534,
+      "cv_r2": 0.9451641791,
+      "cv_r2_ajustado": 0.9394138001,
+      "cv_mae": 12409.7320643971,
+      "cv_mse": 345929924.58251524,
+      "cv_rmse": 18599.1915034637,
+      "cv_mape": 0.074728297,
+      "cv_r2_log": 0.928669752,
+      "cv_rmse_log": 0.1086225321,
+      "prueba_r2": 0.9341136928,
+      "prueba_r2_ajustado": 0.8937082778,
+      "prueba_mae": 12165.6362212028,
+      "prueba_mse": 369581638.9991998,
+      "prueba_rmse": 19224.5062095025,
+      "prueba_mape": 0.0759589233,
+      "prueba_r2_log": 0.9144660803,
+      "prueba_rmse_log": 0.1178287022,
+      "cv_rmse_log_desv": 0.0136739356,
+      "seg_busqueda": 57.815182642,
+      "seg_entrenar": 1.456671414,
+      "hiperparametros": {
+        "colsample_bytree": 0.34813,
+        "learning_rate": 0.02485,
+        "min_child_samples": 7,
+        "n_estimators": 1636,
+        "num_leaves": 10,
+        "reg_lambda": 0.07154,
+        "subsample": 0.61475,
+        "subsample_freq": 1
+      }
+    },
+    {
+      "modelo": "Lasso",
+      "variables_p": 222,
+      "ent_r2": 0.9515325271,
+      "ent_r2_ajustado": 0.9464499673,
+      "ent_mae": 12008.968990479,
+      "ent_mse": 305755416.08117193,
+      "ent_rmse": 17485.8633210137,
+      "ent_mape": 0.0709485936,
+      "ent_r2_log": 0.9400982712,
+      "ent_rmse_log": 0.0995411683,
+      "cv_r2": 0.9438929705,
+      "cv_r2_ajustado": 0.9380092858,
+      "cv_mae": 12863.7621563742,
+      "cv_mse": 353949300.5787953,
+      "cv_rmse": 18813.5403520655,
+      "cv_mape": 0.0767191255,
+      "cv_r2_log": 0.9285642473,
+      "cv_rmse_log": 0.1087028343,
+      "prueba_r2": 0.9385147383,
+      "prueba_r2_ajustado": 0.9008083071,
+      "prueba_mae": 11996.4533898606,
+      "prueba_mse": 344894481.79545397,
+      "prueba_rmse": 18571.3349492021,
+      "prueba_mape": 0.0766647965,
+      "prueba_r2_log": 0.9101896119,
+      "prueba_rmse_log": 0.1207383381,
+      "cv_rmse_log_desv": 0.0112233301,
+      "seg_busqueda": 18.412804839,
+      "seg_entrenar": 0.672100494,
+      "hiperparametros": {
+        "alpha": 0.00032
+      }
+    },
+    {
+      "modelo": "Gradient boosting",
+      "variables_p": 222,
+      "ent_r2": 0.9823927755,
+      "ent_r2_ajustado": 0.9805463873,
+      "ent_mae": 7507.9034348375,
+      "ent_mse": 111074581.23907539,
+      "ent_rmse": 10539.1926274775,
+      "ent_mape": 0.0436040986,
+      "ent_r2_log": 0.9789886573,
+      "ent_rmse_log": 0.0589535495,
+      "cv_r2": 0.9428011171,
+      "cv_r2_ajustado": 0.9368029347,
+      "cv_mae": 12682.2595460753,
+      "cv_mse": 360837221.27409375,
+      "cv_rmse": 18995.7158663235,
+      "cv_mape": 0.0757567289,
+      "cv_r2_log": 0.9275827909,
+      "cv_rmse_log": 0.1094470215,
+      "prueba_r2": 0.9340843386,
+      "prueba_r2_ajustado": 0.8936609219,
+      "prueba_mae": 12033.9355208666,
+      "prueba_mse": 369746297.8536805,
+      "prueba_rmse": 19228.7882575497,
+      "prueba_mape": 0.0772354608,
+      "prueba_r2_log": 0.9069157505,
+      "prueba_rmse_log": 0.1229192801,
+      "cv_rmse_log_desv": 0.011403714,
+      "seg_busqueda": 187.056482165,
+      "seg_entrenar": 6.368570993,
+      "hiperparametros": {
+        "learning_rate": 0.04091,
+        "max_depth": 3,
+        "max_features": 0.32333,
+        "min_samples_leaf": 14,
+        "n_estimators": 1375,
+        "subsample": 0.69311
+      }
+    },
+    {
+      "modelo": "Regresión lineal",
+      "variables_p": 222,
+      "ent_r2": 0.9544091926,
+      "ent_r2_ajustado": 0.9496282955,
+      "ent_mae": 11686.2780292757,
+      "ent_mse": 287608068.6768069,
+      "ent_rmse": 16959.0114298212,
+      "ent_mape": 0.0688886399,
+      "ent_r2_log": 0.9445968655,
+      "ent_rmse_log": 0.0957304771,
+      "cv_r2": 0.9377031948,
+      "cv_r2_ajustado": 0.931170417,
+      "cv_mae": 13387.7404794629,
+      "cv_mse": 392997291.5752519,
+      "cv_rmse": 19824.1592905034,
+      "cv_mape": 0.0800736135,
+      "cv_r2_log": 0.9209192481,
+      "cv_rmse_log": 0.1143716668,
+      "prueba_r2": 0.9392078463,
+      "prueba_r2_ajustado": 0.9019264702,
+      "prueba_mae": 11978.1406316589,
+      "prueba_mse": 341006572.6287102,
+      "prueba_rmse": 18466.3632756618,
+      "prueba_mape": 0.0772259459,
+      "prueba_r2_log": 0.9068859557,
+      "prueba_rmse_log": 0.1229389507,
+      "cv_rmse_log_desv": 0.0100006078,
+      "seg_busqueda": 1.493823491,
+      "seg_entrenar": 0.09666883,
+      "hiperparametros": {}
+    },
+    {
+      "modelo": "Random forest",
+      "variables_p": 222,
+      "ent_r2": 0.9887638997,
+      "ent_r2_ajustado": 0.9875856218,
+      "ent_mae": 5377.4372830248,
+      "ent_mse": 70882559.50663906,
+      "ent_rmse": 8419.1780778553,
+      "ent_mape": 0.0310973285,
+      "ent_r2_log": 0.9868922081,
+      "ent_rmse_log": 0.0465637367,
+      "cv_r2": 0.9189885705,
+      "cv_r2_ajustado": 0.9104932765,
+      "cv_mae": 14708.7675159526,
+      "cv_mse": 511057867.5178156,
+      "cv_rmse": 22606.5890288167,
+      "cv_mape": 0.0870521999,
+      "cv_r2_log": 0.9055203312,
+      "cv_rmse_log": 0.1250121535,
+      "prueba_r2": 0.9182053961,
+      "prueba_r2_ajustado": 0.8680440644,
+      "prueba_mae": 13291.2542889665,
+      "prueba_mse": 458817393.9783536,
+      "prueba_rmse": 21420.0232020965,
+      "prueba_mape": 0.0867822227,
+      "prueba_r2_log": 0.8848449486,
+      "prueba_rmse_log": 0.1367172783,
+      "cv_rmse_log_desv": 0.0149716648,
+      "seg_busqueda": 135.304447549,
+      "seg_entrenar": 1.67772434,
+      "hiperparametros": {
+        "max_depth": 20,
+        "max_features": 0.20424,
+        "min_samples_leaf": 1
+      }
+    }
+  ],
+  "bootstrap_rmse_prueba": {
+    "Regresión lineal": {
+      "dif_rmse": -43.553629692733296,
+      "ic": [
+        -562.8446218093352,
+        489.0738326204163
+      ]
+    },
+    "Ridge": {
+      "dif_rmse": 89.72137908210432,
+      "ic": [
+        -42.062121456102105,
+        225.16163905250446
+      ]
+    },
+    "Lasso": {
+      "dif_rmse": 59.2081609444697,
+      "ic": [
+        -63.7154398214052,
+        170.9259853112833
+      ]
+    },
+    "Elastic Net": {
+      "dif_rmse": 0.0,
+      "ic": [
+        0.0,
+        0.0
+      ]
+    },
+    "Random forest": {
+      "dif_rmse": 2879.238095070142,
+      "ic": [
+        1121.454997312834,
+        4758.089205354354
+      ]
+    },
+    "Gradient boosting": {
+      "dif_rmse": 661.6815220130754,
+      "ic": [
+        -494.712095530671,
+        1800.8027124624361
+      ]
+    },
+    "LightGBM": {
+      "dif_rmse": 668.0202558878336,
+      "ic": [
+        -474.135425887879,
+        1808.5586159567338
+      ]
+    }
+  },
+  "supuestos": {
+    "lineal": "Elastic Net",
+    "lineal_cv": {
+      "shapiro_p": 5.231469094025272e-16,
+      "asimetria": -1.3589031502156113,
+      "curtosis_exceso": 13.649921631156896,
+      "breusch_pagan_lm": 42.64051866048235,
+      "breusch_pagan_p": 6.578251458477127e-11,
+      "durbin_watson": 1.9731921120882796
+    },
+    "elegido_cv": {
+      "shapiro_p": 5.231469094025272e-16,
+      "asimetria": -1.3589031502156113,
+      "curtosis_exceso": 13.649921631156896,
+      "breusch_pagan_lm": 42.64051866048235,
+      "breusch_pagan_p": 6.578251458477127e-11,
+      "durbin_watson": 1.9731921120882796
+    }
+  },
+  "tasacion": {
+    "dentro_tolerancia_pct": 79.48717948717949,
+    "para_revisar": 28,
+    "para_revisar_pct": 4.786324786324787,
+    "sobrevaloradas_por_el_mercado": 8,
+    "subvaloradas_por_el_mercado": 20,
+    "error_mediano_usd": 8072.005411317645,
+    "error_mediano_pct": 4.820271879046157,
+    "por_segmento": [
+      {
+        "segmento": "20 % más barato",
+        "viviendas": 117,
+        "mape": 0.135,
+        "precio_mediano": 105000.0
+      },
+      {
+        "segmento": "Medio-bajo",
+        "viviendas": 117,
+        "mape": 0.0559,
+        "precio_mediano": 135000.0
+      },
+      {
+        "segmento": "Medio",
+        "viviendas": 117,
+        "mape": 0.0671,
+        "precio_mediano": 160000.0
+      },
+      {
+        "segmento": "Medio-alto",
+        "viviendas": 117,
+        "mape": 0.0571,
+        "precio_mediano": 200000.0
+      },
+      {
+        "segmento": "20 % más caro",
+        "viviendas": 117,
+        "mape": 0.0665,
+        "precio_mediano": 281213.0
+      }
+    ],
+    "barrios_mejor": [
+      {
+        "barrio": "CollgCr",
+        "viviendas": 62,
+        "mape": 0.0442
+      },
+      {
+        "barrio": "Gilbert",
+        "viviendas": 25,
+        "mape": 0.0479
+      },
+      {
+        "barrio": "NridgHt",
+        "viviendas": 29,
+        "mape": 0.0535
+      }
+    ],
+    "barrios_peor": [
+      {
+        "barrio": "Crawfor",
+        "viviendas": 16,
+        "mape": 0.109
+      },
+      {
+        "barrio": "IDOTRR",
+        "viviendas": 20,
+        "mape": 0.1477
+      },
+      {
+        "barrio": "OldTown",
+        "viviendas": 32,
+        "mape": 0.1769
+      }
+    ]
+  },
+  "robustez_2010": {
+    "entrenamiento": 2584,
+    "prueba_2010": 341,
+    "r2": 0.9301325751505118,
+    "r2_ajustado": 0.7986870809421528,
+    "mae": 13800.572137553905,
+    "mse": 388009908.3531043,
+    "rmse": 19697.967112194707,
+    "mape": 0.0967581123109314,
+    "r2_log": 0.8785370220062283,
+    "rmse_log": 0.14454511463393596
+  },
+  "importancia_permutacion": {
+    "Área habitable (log)": 0.06224,
+    "Calidad general": 0.02991,
+    "Estado general": 0.01544,
+    "Edad al vender (años)": 0.0135,
+    "Área del lote (log)": 0.01262,
+    "Área total (sótano + pisos)": 0.01235,
+    "Sótano terminado": 0.00888,
+    "Calidad general × área habitable": 0.00737,
+    "Año de construcción": 0.00701,
+    "Funcionalidad": 0.00658,
+    "Barrio": 0.00627,
+    "Condición de la venta": 0.00509,
+    "Baños totales": 0.00346,
+    "Entorno cercano": 0.00326,
+    "Zonificación": 0.00313
+  },
+  "lasso": {
+    "variables_no_cero": 121,
+    "variables_total": 222,
+    "coeficientes_top": {
+      "Zonificación: categorías poco frecuentes": -0.16079,
+      "Calefacción: categorías poco frecuentes": -0.09836,
+      "Área habitable (log)": 0.09621,
+      "Zonificación: comercial": -0.09587,
+      "Condición de la venta: anormal (remate, embargo)": -0.08009,
+      "Barrio: Crawford": 0.07685,
+      "Revestimiento exterior: ladrillo visto": 0.07595,
+      "Calidad general": 0.0623,
+      "Edad al vender (años)": -0.05685,
+      "Barrio: Stone Brook": 0.04822,
+      "Barrio: Meadow Village": -0.0468,
+      "Tipo de techo: categorías poco frecuentes": -0.04619,
+      "Barrio: Somerset": 0.04339,
+      "Estado general": 0.04207,
+      "Área del lote (log)": 0.04118,
+      "Área total (sótano + pisos)": 0.04028,
+      "Tipo de vivienda: MS160": -0.03759,
+      "Barrio: Brookside": 0.03745,
+      "Barrio: categorías poco frecuentes": 0.03406,
+      "Barrio: Northridge Heights": 0.03325
+    }
+  },
+  "shap": {
+    "Área habitable (log)": 0.0784,
+    "Calidad general": 0.0486,
+    "Estado general": 0.0332,
+    "Área total (sótano + pisos)": 0.0293,
+    "Edad al vender (años)": 0.0285,
+    "Área del lote (log)": 0.0282,
+    "Sótano terminado": 0.0235,
+    "Calidad general × área habitable": 0.0224,
+    "Año de construcción": 0.0187,
+    "Exposición del sótano": 0.0134,
+    "Calidad del sótano": 0.0126,
+    "Capacidad del garaje (autos)": 0.0125,
+    "Calidad de la calefacción": 0.0122,
+    "Baños totales": 0.0119,
+    "Calidad de la cocina": 0.0117
+  }
+}

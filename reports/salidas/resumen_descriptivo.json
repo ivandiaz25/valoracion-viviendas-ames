@@ -1,0 +1,120 @@
+{
+  "descriptivo": {
+    "SalePrice": {
+      "count": 2340.0,
+      "mean": 180574.4,
+      "std": 79442.8,
+      "min": 13100.0,
+      "25%": 129362.5,
+      "50%": 160000.0,
+      "75%": 213033.2,
+      "max": 625000.0
+    },
+    "Gr Liv Area": {
+      "count": 2340.0,
+      "mean": 1495.5,
+      "std": 487.2,
+      "min": 334.0,
+      "25%": 1127.8,
+      "50%": 1444.0,
+      "75%": 1737.2,
+      "max": 3820.0
+    },
+    "Overall Qual": {
+      "count": 2340.0,
+      "mean": 6.1,
+      "std": 1.4,
+      "min": 1.0,
+      "25%": 5.0,
+      "50%": 6.0,
+      "75%": 7.0,
+      "max": 10.0
+    },
+    "Year Built": {
+      "count": 2340.0,
+      "mean": 1970.8,
+      "std": 30.6,
+      "min": 1872.0,
+      "25%": 1953.0,
+      "50%": 1972.0,
+      "75%": 2001.0,
+      "max": 2010.0
+    },
+    "Total Bsmt SF": {
+      "count": 2340.0,
+      "mean": 1047.7,
+      "std": 424.5,
+      "min": 0.0,
+      "25%": 794.0,
+      "50%": 991.5,
+      "75%": 1304.5,
+      "max": 3206.0
+    },
+    "Garage Cars": {
+      "count": 2340.0,
+      "mean": 1.8,
+      "std": 0.8,
+      "min": 0.0,
+      "25%": 1.0,
+      "50%": 2.0,
+      "75%": 2.0,
+      "max": 5.0
+    },
+    "Lot Area": {
+      "count": 2340.0,
+      "mean": 10109.8,
+      "std": 7826.7,
+      "min": 1300.0,
+      "25%": 7448.2,
+      "50%": 9374.0,
+      "75%": 11426.0,
+      "max": 215245.0
+    }
+  },
+  "asimetria_precio": 1.65614752387343,
+  "asimetria_log_precio": 0.019663056852107393,
+  "correlacion_spearman_top": {
+    "Calidad general × área habitable": 0.856,
+    "Calidad general": 0.812,
+    "Área total (sótano + pisos)": 0.808,
+    "Área habitable": 0.719,
+    "Baños totales": 0.717,
+    "Capacidad del garaje (autos)": 0.705,
+    "Calidad del sótano": 0.695,
+    "Calidad exterior": 0.684,
+    "Año de construcción": 0.676,
+    "Área del garaje": 0.663,
+    "Calidad de la cocina": 0.662,
+    "Baños completos": 0.636
+  },
+  "barrio_mas_caro": "StoneBr",
+  "barrio_mas_barato": "MeadowV",
+  "seleccion": {
+    "constantes": [
+      "Street",
+      "Utilities",
+      "Condition 2",
+      "Pool Area",
+      "Pool QC"
+    ],
+    "redundantes": [
+      "Bsmt Unf SF",
+      "2nd Flr SF",
+      "Garage Cond"
+    ],
+    "historial_vif": [
+      {
+        "variable": "Bsmt Unf SF",
+        "vif": 1000000000.0
+      },
+      {
+        "variable": "2nd Flr SF",
+        "vif": 1000000000.0
+      },
+      {
+        "variable": "Garage Cond",
+        "vif": 11.8
+      }
+    ]
+  }
+}
